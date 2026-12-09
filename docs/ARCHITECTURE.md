@@ -67,7 +67,7 @@ Deferred with a clear trigger for when to build them:
 | FastAPI + dashboard | Phase 6 | Phase 1–5 is single-user, single-process; a CLI is enough until you want to see task state visually or need a WebSocket for a future voice/room client |
 | Voice in/out | Phase 8 | You explicitly said brain first |
 | Docker sandbox for code execution | Phase 5, when the coding-agent tool exists | Not installed on this laptop yet; the `terminal.execute()` tool needs a bounded workspace regardless of whether that boundary is a container or a restricted directory — start with the directory restriction, add the container once the tool exists and the extra isolation is worth the Docker Desktop overhead |
-| Full model-routing waterfall (Groq/Cerebras/etc., à la the EA system) | Phase 10, only if Claude-only cost becomes a real problem | See cost analysis (section AA) — projected volume doesn't justify the complexity yet |
+| Full model-routing waterfall (Groq/Cerebras/etc.) | Phase 10, only if Claude-only cost becomes a real problem | See cost analysis (section AA) — projected volume doesn't justify the complexity yet |
 
 Explicitly **not** planned at all under current scale: Celery, Redis, Postgres, Kafka/distributed event bus, multi-tenant auth. These solve problems (concurrent workers, multi-user, distributed queuing) Argus doesn't have. Adding them now would be exactly the "impressive demo, not real system" failure mode you flagged in section 43.
 
@@ -288,7 +288,6 @@ Adapters: `AnthropicProvider` (primary, Phase 1), `OpenAIProvider` and `OllamaPr
 
 **Model decision (confirmed 2026-09-21, researched against live pricing):** Planning/tool-use loop defaults to **Claude Haiku 4.5** (`claude-haiku-4-5`) with prompt caching on — current-generation, reliable at agentic tool use, ~$5-9/mo at Argus's expected personal-scale volume (~5.4M input / ~1.35M output tokens/month, mostly-cached). Background/classification loop (relevance scoring, monitor polling — high-frequency, low-stakes) routes to **Groq's free tier** (`llama-3.1-8b-instant`) at $0/mo, reusing the pattern already validated in the EA system's model router. At this volume every credible alternative (GPT-5-mini ~$4/mo, Gemini 3.x Flash ~$9/mo, DeepSeek V4.1 Flash ~$1.60-3.25/mo) lands within a few dollars of Haiku — the gap is coffee-money, not architecture-changing — so provider consistency (one SDK to build in Phase 1) won out over shaving the last dollar. DeepSeek was ruled out beyond trivial use despite being cheapest: it's hosted in China, and section T already flags data residency as a first-class concern once Argus holds real personal data. Gemini 2.5 Flash-Lite was ruled out despite being cheap: it retires 2026-10-16, not worth building against now. Revisit this table if usage volume grows an order of magnitude (batch API discounts, at 50% off, become worth the added complexity past that point) or if Haiku-tier quality proves insufficient for a specific planning task (escalate that task type to Sonnet 5 via the router, not a wholesale model swap).
 
-**Relationship to the EA system, stated as an assumption to confirm:** Argus and the EA system are kept **separate** — EA system stays a remote, single-purpose CCNP/learning tutor on Oracle Cloud; Argus is your local, general-purpose life-automation agent. They may share *patterns* (model router shape, event/scheduler design) but not code or runtime, at least through Phase 7. If you'd rather converge them into one system, that's a real architectural fork — flag it now if so, since it changes where the scheduler/memory/event bus actually live (one box vs. two).
 
 ## W. Database Design (SQLite, Phase 1 schema)
 
@@ -451,7 +450,7 @@ Phases 1–6's core are built and exercised with real Haiku 4.5 API calls, not j
 
 ## Open assumptions to confirm
 
-1. Argus stays a **separate** system from the EA system (Oracle Cloud Telegram tutor) — patterns shared, runtimes/code not merged. Flag if you want convergence instead.
+1. Argus is a standalone system; there is no shared runtime with any other project.
 2. Primary/only model provider for Phase 1-7 is **Claude** (Anthropic API key from your existing `.env` conventions) — OpenAI/Ollama adapters exist as stubs but aren't populated until there's a reason.
-3. Repo lives at `Documents\Megasync2026\AI\Personal AI OS\` as its own project, sibling to `Getting a job`, not inside it — this is a different system with a different purpose (general life automation vs. job search), even though both follow a similar "instructions/agent/tools" spirit.
+3. The repo is its own project, separate from other tooling, because its purpose (general automation) is different.
 4. Workspace root for the eventual coding-agent tool (Phase 5) will be a dedicated folder you designate, not your whole filesystem, by default.
