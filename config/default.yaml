@@ -1,0 +1,32 @@
+# User-editable Argus configuration. Secrets go in .env, not here.
+
+autonomy_level: 1        # 0=answer only .. 5=proactive initiation (see docs/ARCHITECTURE.md section 40)
+
+model:
+  # Planning/tool-use loop (quality-sensitive) — see docs/ARCHITECTURE.md section V/AA
+  planning_provider: anthropic
+  planning_model: claude-haiku-4-5
+  prompt_caching: true
+  # Background/classification loop (high-frequency, low-stakes) — Groq free tier, $0/mo
+  classification_provider: groq
+  classification_model: llama-3.1-8b-instant
+
+confirmation:
+  # Overrides only apply to LOW/MEDIUM/HIGH risk tools.
+  # CRITICAL-tier tools always require confirmation — not overridable here, by design.
+  high_risk_default: true
+
+budgets:
+  max_steps_per_task: 12
+  max_seconds_per_task: 300
+
+quiet_hours:
+  start: "22:00"
+  end: "07:00"
+
+folder_aliases:
+  # Demo alias for Phase 2 verification — safe to remove or repoint at a real folder.
+  test_notes: "storage/notes"
+  # example:
+
+monitored_topics: []
